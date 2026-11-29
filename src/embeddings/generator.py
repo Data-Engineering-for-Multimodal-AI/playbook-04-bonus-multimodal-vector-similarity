@@ -43,6 +43,7 @@ class MediaEmbeddingGenerator:
         else:
             raise ValueError(f"Unsupported model name: {model_name}")
         
+        self.model_name = model_name
         self.model = self.model.to(self.device)
         self.model.eval()
         
@@ -197,9 +198,10 @@ class MediaEmbeddingGenerator:
                         "original_file": video_path,
                         "file_size_mb": round(file_size, 2),
                         "num_frames_processed": len(frames),
+                        "frame_sample_rate": FRAME_SAMPLE_RATE,
                         "processing_time_seconds": round(processing_time, 3),
                         "embedding_version": OUTPUT_VERSION,
-                        "model_used": "resnet18"
+                        "model_used": self.model_name
                     }
                     
                     metadata_file = os.path.join(output_dir, f"{media_id}_metadata.json")
@@ -235,7 +237,7 @@ class MediaEmbeddingGenerator:
                         "file_size_mb": round(file_size, 2),
                         "processing_time_seconds": round(processing_time, 3),
                         "embedding_version": OUTPUT_VERSION,
-                        "model_used": "resnet18"
+                        "model_used": self.model_name
                     }
                     
                     metadata_file = os.path.join(output_dir, f"{media_id}_metadata.json")

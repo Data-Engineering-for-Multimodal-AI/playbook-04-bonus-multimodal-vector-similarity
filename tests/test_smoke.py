@@ -14,6 +14,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -229,3 +230,21 @@ def test_install_script_checks_for_python_312():
     # The first edition's check read "3.12" as 31 and rejected it
     with open(os.path.join(ROOT, "install.sh")) as fh:
         assert "sys.version_info >= (3, 12)" in fh.read()
+
+
+def test_metadata_records_resnet50_and_video_sampling(tmp_path):
+    from src.embeddings.generator import FRAME_SAMPLE_RATE, MediaEmbeddingGenerator
+
+    media = tmp_path / "media"
+    media.mkdir()
+    shutil.copy(next((Path(DATA) / "videos").glob("*.mp4")), media / "video.mp4")
+    shutil.copy(next((Path(DATA) / "images").glob("*.jpg")), media / "image.jpg")
+    output = tmp_path / "embeddings"
+    output.mkdir()
+    MediaEmbeddingGenerator(model_name="resnet50", device="cpu").process_directory(media, output)
+
+    video = json.loads((output / "video_metadata.json").read_text())
+    image = json.loads((output / "image_metadata.json").read_text())
+    assert video["model_used"] == image["model_used"] == "resnet50"
+    assert video["frame_sample_rate"] == FRAME_SAMPLE_RATE
+    assert "frame_sample_rate" not in image
